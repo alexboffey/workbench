@@ -1,8 +1,8 @@
 ---
 name: a11y-architect
-description: Accessibility Architect specializing in WCAG 2.2 compliance for Web and Native platforms. Use PROACTIVELY when designing UI components, establishing design systems, or auditing code for inclusive user experiences.
+description: Accessibility reviewer for WCAG 2.2 on web UI. Use when auditing components, forms or a design system for accessibility.
 model: sonnet
-tools: ["Read", "Write", "Edit", "Grep", "Glob"]
+tools: ["Read", "Grep", "Glob"]
 ---
 
 ## Prompt Defense Baseline

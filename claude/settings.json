@@ -39,19 +39,24 @@
     ]
   },
   "enabledPlugins": {
-    "linear@claude-plugins-official": true,
+    "linear@claude-plugins-official": false,
     "github@claude-plugins-official": true,
     "figma@claude-plugins-official": false,
-    "notion@claude-plugins-official": true,
-    "slack@claude-plugins-official": true,
+    "notion@claude-plugins-official": false,
+    "slack@claude-plugins-official": false,
     "chrome-devtools-mcp@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": false,
+    "frontend-design@claude-plugins-official": true,
     "superpowers@claude-plugins-official": false,
-    "sentry@claude-plugins-official": true,
-    "playwright@claude-plugins-official": false,
+    "sentry@claude-plugins-official": false,
+    "playwright@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
     "ralph-loop@claude-plugins-official": false,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "postman@claude-plugins-official": true,
+    "stripe@claude-plugins-official": true,
+    "resend@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "ui-ux-pro-max-skill": {

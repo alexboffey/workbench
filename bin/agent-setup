@@ -81,6 +81,16 @@ def setup_claude():
                 if not target.exists() and not target.is_symlink():
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(source, target)
+    # Copying never deletes, so paths dropped from the repo are listed here to remove them live too.
+    for line in (src / 'removed.txt').read_text().split():
+        target = dest / line
+        if target.is_dir() and not target.is_symlink():
+            shutil.rmtree(target)
+        elif target.exists() or target.is_symlink():
+            target.unlink()
+        else:
+            continue
+        print('removed', target)
     link(src / 'personas/standard.md', dest / 'active-persona.md')
 
 

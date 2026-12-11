@@ -20,6 +20,10 @@ with tempfile.TemporaryDirectory(prefix='workbench-agent-test-') as temporary:
     codex = home / '.codex/AGENTS.md'
     codex.parent.mkdir()
     codex.write_text('Preserve my existing guidance.\n')
+    stale = [home / '.claude/agents/tdd-guide.md', home / '.claude/skills/ecc/x/SKILL.md']
+    for path in stale:
+        path.parent.mkdir(parents=True)
+        path.write_text('stale')
     with contextlib.redirect_stdout(io.StringIO()):
         for _ in range(2):
             namespace['setup_claude']()
@@ -27,6 +31,7 @@ with tempfile.TemporaryDirectory(prefix='workbench-agent-test-') as temporary:
             namespace['setup_skills']()
     actual = json.loads(settings.read_text())
     assert actual['model'] == 'keep-model'
+    assert not stale[0].exists() and not (home / '.claude/skills/ecc').exists()
     assert actual['enabledPlugins']['github@claude-plugins-official'] is False
     assert actual['attribution'] == {'commit': '', 'pr': ''}
     assert len(list(settings.parent.glob('settings.json.backup-*'))) == 1

@@ -159,15 +159,14 @@ code --list-extensions | sed 's|^|code --install-extension |' > vscode/extension
 What's in it:
 
 - `CLAUDE.md` — global instructions (writing style, persona import, vault organisation)
-- `AGENTS.md` — agent orchestration notes
+- `AGENTS.md`: where agents capture knowledge
 - `settings.json` / `settings.local.json` — model, hooks, plugins, permissions (no secrets)
-- `agents/` — subagent definitions
-- `commands/` — slash commands
-- `hooks/` — hook scripts (worktree placement, memory persistence) plus `hooks.json`
+- `agents/`: six read-only reviewers kept from ECC (TypeScript, React, security, database, a11y, silent failures)
+- `commands/`: personal slash commands (`update-goals`)
+- `hooks/`: hook scripts (worktree placement, devtools cleanup)
 - `mcp-configs/mcp-servers.json` — MCP server catalogue, all credentials are `YOUR_*_HERE` placeholders
-- `rules/`: the ECC ruleset, `common`, `web`, and one folder per language (TypeScript, React, Python, Go, Rust and others)
-- `scripts/` — ECC helper scripts
-- `skills/`: skills that live only in `~/.claude`: `ecc` (unused ECC skills parked in `ecc/_archive_unused/`), plus `learning-plan` and `learning-retro` (Claude as a teacher for practice repos, see the vault note `Learning With Claude`), and `short-form-video` (scripting, shooting and CapCut MCP editing for reels, with a pre-export audit script)
+- `removed.txt`: paths workbench used to install. Setup deletes them from `~/.claude`, so a removal sticks on machines that already have them
+- `skills/`: skills that live only in `~/.claude`: `web-hooks`, `learning-plan` and `learning-retro` (Claude as a teacher for practice repos, see the vault note `Learning With Claude`), and `short-form-video` (scripting, shooting and CapCut MCP editing for reels, with a pre-export audit script)
 - `personas/` — chat personas, managed by `bin/persona` (see above)
 
 Deliberately not included:
@@ -181,7 +180,7 @@ Deliberately not included:
 
 ### Plugins
 
-Plugins aren't vendored either — `claude/settings.json` declares them under `enabledPlugins` and `extraKnownMarketplaces`, and Claude Code reinstalls them from those declarations on first launch. Currently enabled: linear, github, notion, slack, chrome-devtools-mcp, sentry, context7 (all from the official marketplace) plus `ponytail` from `DietrichGebert/ponytail`.
+Plugins aren't vendored either. `claude/settings.json` declares them under `enabledPlugins` and `extraKnownMarketplaces`, and Claude Code reinstalls them from those declarations on first launch. Currently enabled: github, chrome-devtools-mcp, frontend-design, playwright, context7, typescript-lsp, mattpocock-skills, postman, stripe, resend (official marketplace) plus `ponytail` from `DietrichGebert/ponytail`. `typescript-lsp` needs `npm i -g typescript-language-server typescript`.
 
 ### Third-party Claude skills
 
@@ -190,9 +189,10 @@ These live under `~/.claude/skills/` on my machine but are **not** in this repo,
 ```sh
 npx impeccable install    # frontend design/craft skill, Apache 2.0
 npx skills add mvanhorn/last30days-skill    # last30days: research a topic across the last 30 days of Reddit/X/web
+npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -g -a claude-code    # Vercel's React performance rules
 ```
 
-The `ecc` skill set (agents, rules, scripts, skills) *is* vendored, under `claude/`, because it's installed by copying files rather than by a package manager.
+ECC (everything-claude-code) used to be vendored here wholesale. It was cut in Dec 2026: its always-on rules contradicted ponytail and mattpocock-skills, and its 64 agents and 85 commands pushed real skill descriptions out of the listing budget. mattpocock-skills (`tdd`, `code-review`, `pr`, `research`) and the built-in `/code-review` and `/security-review` cover the same ground.
 
 ### Skill inventory
 
@@ -200,12 +200,12 @@ The `ecc` skill set (agents, rules, scripts, skills) *is* vendored, under `claud
 
 | Source | Skills | How it gets there |
 |---|---|---|
-| This repo (`claude/skills/`) | `ecc` | `bin/claude-setup` copies it |
+| This repo (`claude/skills/`) | `web-hooks` | `bin/claude-setup` copies it |
 | This repo (`claude/skills/`) | `learning-plan`, `learning-retro`, `short-form-video` | symlinked from this repo, so edits here go live (`bin/claude-setup` would replace the links with copies) |
 | `~/Projects/ai-agents` | `claude-skill-creator`, `code-standards-skill`, `documentation-skill` | symlinked from that repo |
 | Obsidian vault (`.claude/skills/`) | `obsidian-note`, `organise`, `find-stocks`, `stock-sentiment` and the other `ov-*` personal-vault skills | symlinked from the vault |
 | Work repos | repo-local skills (a11y audits, token migration, release and QA workflows) | symlinked from each repo; GEEIQ-internal, never vendored here |
-| Third-party | `impeccable`, `humanizer`, `last30days` (in `~/.agents/skills/`) | self-installing (see above) |
+| Third-party | `impeccable`, `humanizer`, `vercel-react-best-practices`, `last30days` (in `~/.agents/skills/`), `general-counsel-advisor` (venture-lab vendors a copy) | self-installing (see above) |
 
 Recreating the symlinks is manual on a new machine: clone the source repo, then `ln -s <repo>/skills/<name> ~/.claude/skills/<name>`.
 
@@ -220,7 +220,7 @@ Two separate layers, both driven by symlinks that `~/.claude/CLAUDE.md` referenc
 
 - `CLAUDE.md`: writing-style rules with a hard banned list, drafting rules, git worktree conventions, Obsidian vault routing
 - `hooks/create-worktree.sh`: `WorktreeCreate` hook that puts worktrees in `.worktrees/<repo>/<name>` next to the clone and prefixes branches `boff/`
-- `commands/`: personal slash commands (`update-goals`) on top of the ECC command set
+- `commands/`: personal slash commands (`update-goals`)
 - `personas/`: currently `geezer` and `standard`
 
 ## Shared Claude Code and Codex setup
