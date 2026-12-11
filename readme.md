@@ -28,6 +28,7 @@ Run individual steps by name:
 | `nvim` | kickstart-based config + `lazy-lock.json` | `~/.config/nvim` |
 | `ghostty` | config + the noctis themes | `~/Library/Application Support/com.mitchellh.ghostty`, `~/.config/ghostty/themes` |
 | `vscode` | `settings.json` + every extension in `extensions.txt` | `~/Library/Application Support/Code/User` |
+| `linearmouse` | config that reverses scrolling for external mice only (trackpad stays natural) | `~/.config/linearmouse` |
 | `agents` | shared Claude Code and Codex config, skills | `~/.claude`, `~/.codex`, `~/.agents/skills` |
 
 ### Prerequisites
@@ -36,7 +37,7 @@ Run individual steps by name:
 
 ```sh
 # homebrew, then:
-brew install --cask ghostty visual-studio-code
+brew install --cask ghostty visual-studio-code linearmouse
 brew install neovim tmux
 sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 ```

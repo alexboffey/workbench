@@ -7,7 +7,7 @@
 #   ./bin/bootstrap          # everything
 #   ./bin/bootstrap fonts    # one or more steps by name
 #
-# Steps: bin fonts zsh git vim nvim ghostty vscode claude agents
+# Steps: bin fonts zsh git vim nvim ghostty vscode linearmouse claude agents
 set -e
 
 SELF="$0"
@@ -107,6 +107,18 @@ step_vscode() {
   sh "$REPO/vscode/extensions.txt"
 }
 
+# trackpad keeps natural scrolling, external mice scroll the other way
+step_linearmouse() {
+  say "linearmouse -> reverse mouse scrolling only"
+  if [ ! -d /Applications/LinearMouse.app ]; then
+    skip "LinearMouse not installed (brew install --cask linearmouse)"
+    return
+  fi
+  defaults write -g com.apple.swipescrolldirection -bool true
+  install_file "$REPO/linearmouse/linearmouse.json" "$HOME/.config/linearmouse/linearmouse.json"
+  printf '    NOTE: grant LinearMouse Accessibility access and turn on Start at login\n'
+}
+
 step_claude() {
   say "claude -> ~/.claude"
   sh "$REPO/bin/claude-setup"
@@ -124,7 +136,7 @@ step_agents() {
   python3 "$REPO/bin/agent-setup"
 }
 
-ALL="bin fonts zsh git vim nvim ghostty vscode agents"
+ALL="bin fonts zsh git vim nvim ghostty vscode linearmouse agents"
 STEPS="${*:-$ALL}"
 
 for s in $STEPS; do
