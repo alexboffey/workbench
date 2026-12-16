@@ -201,7 +201,8 @@ step_skills() {
   [ -d "$dir/impeccable" ] || npx -y impeccable install
   [ -d "$dir/vercel-react-best-practices" ] || npx -y skills add vercel-labs/agent-skills --skill vercel-react-best-practices -g -a claude-code -y
   [ -d "$dir/general-counsel-advisor" ] || npx -y skills add alirezarezvani/claude-skills --skill general-counsel-advisor -g -a claude-code -y
-  [ -d "$HOME/.agents/skills/last30days" ] || npx -y skills add mvanhorn/last30days-skill -g -a claude-code -y
+  # last30days was dropped after being flagged as dangerous; remove it where it was installed
+  rm -rf "$HOME/.agents/skills/last30days"
 }
 
 ALL="brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"

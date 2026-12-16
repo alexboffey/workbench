@@ -35,7 +35,7 @@ Run individual steps by name:
 | `linearmouse` | config that reverses scrolling for external mice only (trackpad stays natural) | `~/.config/linearmouse` |
 | `agents` | shared Claude Code and Codex config, skills | `~/.claude`, `~/.codex`, `~/.agents/skills` |
 | `mcp` | user-scope MCP servers: Neon, cloudflare-docs, granola, posthog, ableton, capcut (cloned to `~/Projects/capcut-mcp-kit` and built) | `~/.claude.json` |
-| `skills` | third-party skills: humanizer, impeccable, vercel-react-best-practices, general-counsel-advisor, last30days | `~/.claude/skills`, `~/.agents/skills` |
+| `skills` | third-party skills: humanizer, impeccable, vercel-react-best-practices, general-counsel-advisor | `~/.claude/skills`, `~/.agents/skills` |
 
 ### Prerequisites
 
@@ -182,7 +182,7 @@ Plugins aren't vendored either. `claude/settings.json` declares them under `enab
 
 ### Third-party Claude skills
 
-These live under `~/.claude/skills/` on my machine but are **not** in this repo, because each one self-updates and vendoring it would just pin a stale fork. `./bin/bootstrap skills` installs any that are missing: humanizer (`blader/humanizer`), impeccable, vercel-react-best-practices, general-counsel-advisor (`alirezarezvani/claude-skills`) and last30days.
+These live under `~/.claude/skills/` on my machine but are **not** in this repo, because each one self-updates and vendoring it would just pin a stale fork. `./bin/bootstrap skills` installs any that are missing: humanizer (`blader/humanizer`), impeccable, vercel-react-best-practices, and general-counsel-advisor (`alirezarezvani/claude-skills`). last30days used to be on the list but was dropped after being flagged as dangerous, and the step deletes it from machines that have it.
 
 ECC (everything-claude-code) used to be vendored here wholesale. It was cut in Dec 2026: its always-on rules contradicted ponytail and mattpocock-skills, and its 64 agents and 85 commands pushed real skill descriptions out of the listing budget. mattpocock-skills (`tdd`, `code-review`, `pr`, `research`) and the built-in `/code-review` and `/security-review` cover the same ground.
 
@@ -197,7 +197,7 @@ ECC (everything-claude-code) used to be vendored here wholesale. It was cut in D
 | `~/Projects/ai-agents` | `claude-skill-creator`, `code-standards-skill`, `documentation-skill` | symlinked from that repo |
 | Obsidian vault (`.claude/skills/`) | `obsidian-note`, `organise`, `find-stocks`, `stock-sentiment` and the other `ov-*` personal-vault skills | symlinked from the vault |
 | Work repos | repo-local skills (a11y audits, token migration, release and QA workflows) | symlinked from each repo; GEEIQ-internal, never vendored here |
-| Third-party | `impeccable`, `humanizer`, `vercel-react-best-practices`, `last30days` (in `~/.agents/skills/`), `general-counsel-advisor` | `./bin/bootstrap skills` |
+| Third-party | `impeccable`, `humanizer`, `vercel-react-best-practices`, `general-counsel-advisor` | `./bin/bootstrap skills` |
 
 Recreating the symlinks is manual on a new machine: clone the source repo, then `ln -s <repo>/skills/<name> ~/.claude/skills/<name>`.
 
