@@ -23,7 +23,7 @@ Run individual steps by name:
 | Step | Installs | To |
 |---|---|---|
 | `brew` | everything in `Brewfile`: CLIs, apps (Ghostty, VS Code, Obsidian, Granola, Chrome, CapCut…), global npm packages | Homebrew |
-| `macos` | Dock (36px, autohide, no recents, minimise into app icon), Finder (path and status bar, list view), fast key repeat | `defaults write` |
+| `macos` | Dock (36px, autohide, no recents, minimise into app icon), Finder (path and status bar, list view), fast key repeat, Magnet shortcuts (`macos/magnet.plist`) with macOS edge-drag tiling off | `defaults write` |
 | `bin` | `bootstrap`, `agent-setup`, `claude-setup`, `dev`, `persona`, `theme-toggle`, `ws`, `workbench` (symlinked, so `git pull` updates them) | `~/.local/bin` |
 | `fonts` | Fira Code + 5 Monaspace variable fonts | `~/Library/Fonts` |
 | `zsh` | `.zshrc` | `~/.zshrc` |
@@ -45,7 +45,7 @@ Only Homebrew, because its installer needs sudo:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-The `brew` step installs the rest from `Brewfile`, the `zsh` step installs oh-my-zsh unattended, and the `vscode` step links the `code` CLI itself. Regenerate the Brewfile by hand rather than with `brew bundle dump`, which drags in every one-off install.
+The `brew` step installs the rest from `Brewfile`, the `zsh` step installs oh-my-zsh unattended, and the `vscode` step links the `code` CLI itself. Magnet comes from the App Store via `mas`, so sign in to the App Store before running bootstrap. Regenerate the Brewfile by hand rather than with `brew bundle dump`, which drags in every one-off install.
 
 ### Afterwards
 

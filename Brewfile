@@ -48,6 +48,9 @@ cask "orbstack"
 cask "docker-desktop"
 cask "openmtp"
 
+# App Store (needs signing in to the App Store first)
+mas "Magnet", id: 441258766
+
 # global npm packages
 npm "typescript"
 npm "typescript-language-server"
