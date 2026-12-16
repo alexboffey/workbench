@@ -5,12 +5,14 @@ My macOS development environment: shell, fonts, terminal, editors, and Claude Co
 ## New laptop
 
 ```sh
-git clone git@github.com:alexboffey/workbench.git ~/Projects/workbench
+git clone https://github.com/alexboffey/workbench.git ~/Projects/workbench
 cd ~/Projects/workbench
 ./bin/bootstrap
 ```
 
-That does everything below in one go. It is idempotent, so re-running it after a `git pull` is the way to sync a second machine. Anything it would overwrite is copied to `<file>.backup-<timestamp>` first, and any step whose app is missing is skipped with a note rather than failing.
+That does everything below in one go, apps included. To hand the whole thing to an agent, point it at [`SETUP.md`](SETUP.md), which also lists what only you can do (Homebrew's sudo prompt, logins, macOS permissions).
+
+It is idempotent, so re-running it after a `git pull` is the way to sync a second machine. Anything it would overwrite is copied to `<file>.backup-<timestamp>` first, and any step whose app is missing is skipped with a note rather than failing.
 
 Run individual steps by name:
 
@@ -20,6 +22,7 @@ Run individual steps by name:
 
 | Step | Installs | To |
 |---|---|---|
+| `brew` | everything in `Brewfile`: CLIs, apps (Ghostty, VS Code, Obsidian, Granola, Chrome, CapCut…), global npm packages | Homebrew |
 | `bin` | `bootstrap`, `agent-setup`, `claude-setup`, `dev`, `persona`, `theme-toggle`, `ws`, `workbench` (symlinked, so `git pull` updates them) | `~/.local/bin` |
 | `fonts` | Fira Code + 5 Monaspace variable fonts | `~/Library/Fonts` |
 | `zsh` | `.zshrc` | `~/.zshrc` |
@@ -30,31 +33,25 @@ Run individual steps by name:
 | `vscode` | `settings.json` + every extension in `extensions.txt` | `~/Library/Application Support/Code/User` |
 | `linearmouse` | config that reverses scrolling for external mice only (trackpad stays natural) | `~/.config/linearmouse` |
 | `agents` | shared Claude Code and Codex config, skills | `~/.claude`, `~/.codex`, `~/.agents/skills` |
+| `mcp` | user-scope MCP servers: Neon, cloudflare-docs, granola, posthog, ableton, capcut (cloned to `~/Projects/capcut-mcp-kit` and built) | `~/.claude.json` |
+| `skills` | third-party skills: humanizer, impeccable, vercel-react-best-practices, general-counsel-advisor, last30days | `~/.claude/skills`, `~/.agents/skills` |
 
 ### Prerequisites
 
-`bootstrap` configures apps, it does not install them. Get these first:
+Only Homebrew, because its installer needs sudo:
 
 ```sh
-# homebrew, then:
-brew install --cask ghostty visual-studio-code linearmouse
-brew install neovim tmux
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-Also needed:
-
-- The VS Code `code` CLI on PATH (command palette → *Shell Command: Install 'code' command in PATH*). Without it the `vscode` step skips itself.
-- Node, for `npx`-installed Claude skills.
-- Claude Code itself, for the `claude` step to be worth anything.
+The `brew` step installs the rest from `Brewfile`, the `zsh` step installs oh-my-zsh unattended, and the `vscode` step links the `code` CLI itself. Regenerate the Brewfile by hand rather than with `brew bundle dump`, which drags in every one-off install.
 
 ### Afterwards
 
 1. **Fill in the secrets.** `zsh/.zshrc` ships with `REPLACE_ME` placeholders for `GH_REGISTRY_PACKAGES`, `LINEAR_API_KEY` and `GEMINI_API_KEY`. Real values go in the local `~/.zshrc` only — this repo is public.
 2. **Grant Accessibility permission** to Ghostty (System Settings → Privacy & Security → Accessibility) so `theme-toggle` can reload it.
 3. **Open Neovim once** so lazy.nvim installs plugins against the committed lockfile.
-4. **Launch Claude Code once** so it reinstalls the plugins declared in `claude/settings.json`.
-5. **Install the third-party Claude skills** (see [Third-party Claude skills](#third-party-claude-skills)).
+4. **Launch Claude Code once** so it reinstalls the plugins declared in `claude/settings.json`, then log in to the MCP servers with `/mcp`.
 
 ## theme-toggle
 
@@ -184,13 +181,7 @@ Plugins aren't vendored either. `claude/settings.json` declares them under `enab
 
 ### Third-party Claude skills
 
-These live under `~/.claude/skills/` on my machine but are **not** in this repo, because each one self-updates and vendoring it would just pin a stale fork. Reinstall them by hand on a new laptop:
-
-```sh
-npx impeccable install    # frontend design/craft skill, Apache 2.0
-npx skills add mvanhorn/last30days-skill    # last30days: research a topic across the last 30 days of Reddit/X/web
-npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices -g -a claude-code    # Vercel's React performance rules
-```
+These live under `~/.claude/skills/` on my machine but are **not** in this repo, because each one self-updates and vendoring it would just pin a stale fork. `./bin/bootstrap skills` installs any that are missing: humanizer (`blader/humanizer`), impeccable, vercel-react-best-practices, general-counsel-advisor (`alirezarezvani/claude-skills`) and last30days.
 
 ECC (everything-claude-code) used to be vendored here wholesale. It was cut in Dec 2026: its always-on rules contradicted ponytail and mattpocock-skills, and its 64 agents and 85 commands pushed real skill descriptions out of the listing budget. mattpocock-skills (`tdd`, `code-review`, `pr`, `research`) and the built-in `/code-review` and `/security-review` cover the same ground.
 
@@ -205,7 +196,7 @@ ECC (everything-claude-code) used to be vendored here wholesale. It was cut in D
 | `~/Projects/ai-agents` | `claude-skill-creator`, `code-standards-skill`, `documentation-skill` | symlinked from that repo |
 | Obsidian vault (`.claude/skills/`) | `obsidian-note`, `organise`, `find-stocks`, `stock-sentiment` and the other `ov-*` personal-vault skills | symlinked from the vault |
 | Work repos | repo-local skills (a11y audits, token migration, release and QA workflows) | symlinked from each repo; GEEIQ-internal, never vendored here |
-| Third-party | `impeccable`, `humanizer`, `vercel-react-best-practices`, `last30days` (in `~/.agents/skills/`), `general-counsel-advisor` (venture-lab vendors a copy) | self-installing (see above) |
+| Third-party | `impeccable`, `humanizer`, `vercel-react-best-practices`, `last30days` (in `~/.agents/skills/`), `general-counsel-advisor` | `./bin/bootstrap skills` |
 
 Recreating the symlinks is manual on a new machine: clone the source repo, then `ln -s <repo>/skills/<name> ~/.claude/skills/<name>`.
 

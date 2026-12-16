@@ -7,7 +7,7 @@
 #   ./bin/bootstrap          # everything
 #   ./bin/bootstrap fonts    # one or more steps by name
 #
-# Steps: bin fonts zsh git vim nvim ghostty vscode linearmouse claude agents
+# Steps: brew bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills
 set -e
 
 SELF="$0"
@@ -33,6 +33,16 @@ install_file() {
   printf '    %s\n' "$dest"
 }
 
+step_brew() {
+  say "brew -> Brewfile"
+  if ! command -v brew >/dev/null 2>&1; then
+    [ -x /opt/homebrew/bin/brew ] || { skip "Homebrew not installed (needs sudo, see readme)"; return; }
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+  fi
+  # casks fail if the app was installed by hand; keep going and let the summary show it
+  brew bundle --file="$REPO/Brewfile" || printf '    NOTE: some Brewfile entries failed, see above\n'
+}
+
 step_bin() {
   say "bin -> ~/.local/bin"
   mkdir -p "$HOME/.local/bin"
@@ -56,7 +66,9 @@ step_fonts() {
 
 step_zsh() {
   say "zsh -> ~/.zshrc"
-  [ -d "$HOME/.oh-my-zsh" ] || printf '    NOTE: oh-my-zsh not installed, see readme\n'
+  if [ ! -d "$HOME/.oh-my-zsh" ]; then
+    RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+  fi
   install_file "$REPO/zsh/.zshrc" "$HOME/.zshrc"
   printf '    NOTE: private environment variables are not included in this repo\n'
 }
@@ -97,6 +109,12 @@ step_ghostty() {
 
 step_vscode() {
   say "vscode -> settings + extensions"
+  VSCODE_CLI="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  if ! command -v code >/dev/null 2>&1 && [ -x "$VSCODE_CLI" ]; then
+    mkdir -p "$HOME/.local/bin"
+    ln -sf "$VSCODE_CLI" "$HOME/.local/bin/code"
+    PATH="$HOME/.local/bin:$PATH"
+  fi
   if ! command -v code >/dev/null 2>&1; then
     skip "the 'code' CLI is not on PATH (VS Code: Shell Command: Install 'code' command in PATH)"
     return
@@ -126,9 +144,7 @@ step_claude() {
   printf '    active persona: geezer\n'
   printf '    NOTE: plugins (ponytail, official marketplace) reinstall themselves\n'
   printf '          from settings.json on the next Claude Code launch\n'
-  printf '    NOTE: third-party skills are not vendored here, install them with:\n'
-  printf '          npx impeccable install\n'
-  printf '          npx skills add mvanhorn/last30days-skill\n'
+  printf '    NOTE: third-party skills install with: ./bin/bootstrap skills\n'
 }
 
 step_agents() {
@@ -136,7 +152,35 @@ step_agents() {
   python3 "$REPO/bin/agent-setup"
 }
 
-ALL="bin fonts zsh git vim nvim ghostty vscode linearmouse agents"
+# user-scope MCP servers; OAuth ones still need logging in via /mcp
+step_mcp() {
+  say "mcp -> user-scope Claude MCP servers"
+  command -v claude >/dev/null 2>&1 || { skip "claude CLI not installed"; return; }
+  add_http() { claude mcp get "$1" >/dev/null 2>&1 || claude mcp add -s user -t http "$1" "$2"; }
+  add_http Neon https://mcp.neon.tech/mcp
+  add_http cloudflare-docs https://docs.mcp.cloudflare.com/mcp
+  add_http granola https://mcp.granola.ai/mcp
+  add_http posthog https://mcp-eu.posthog.com/mcp
+  claude mcp get ableton >/dev/null 2>&1 || claude mcp add -s user ableton -- uvx ableton-mcp==1.5.0
+  # capcut's own setup.sh builds its backend and registers the server
+  kit="$HOME/Projects/capcut-mcp-kit"
+  [ -d "$kit" ] || git clone https://github.com/simopa/capcut-mcp-kit.git "$kit"
+  claude mcp get capcut >/dev/null 2>&1 || zsh "$kit/setup.sh"
+  printf '    NOTE: run /mcp in Claude to log in to Neon, granola, posthog and the plugin servers\n'
+}
+
+# third-party skills that update themselves, so they are installed rather than vendored
+step_skills() {
+  say "skills -> third-party Claude skills"
+  dir="$HOME/.claude/skills"
+  [ -d "$dir/humanizer" ] || git clone https://github.com/blader/humanizer.git "$dir/humanizer"
+  [ -d "$dir/impeccable" ] || npx -y impeccable install
+  [ -d "$dir/vercel-react-best-practices" ] || npx -y skills add vercel-labs/agent-skills --skill vercel-react-best-practices -g -a claude-code -y
+  [ -d "$dir/general-counsel-advisor" ] || npx -y skills add alirezarezvani/claude-skills --skill general-counsel-advisor -g -a claude-code -y
+  [ -d "$HOME/.agents/skills/last30days" ] || npx -y skills add mvanhorn/last30days-skill -g -a claude-code -y
+}
+
+ALL="brew bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"
 STEPS="${*:-$ALL}"
 
 for s in $STEPS; do
