@@ -165,4 +165,5 @@ scripts
 skills/agent-orchestration
 skills/dev-workflow
 skills/ecc
+skills/last30days
 skills/review-standards

@@ -6,6 +6,7 @@ tap "stripe/stripe-cli"
 brew "git"
 brew "gh"
 brew "neovim"
+brew "tree-sitter-cli" # nvim-treesitter builds its parsers with this
 brew "tmux"
 brew "mas"
 
@@ -31,9 +32,6 @@ brew "ffmpeg"
 brew "whisper.cpp"
 brew "yt-dlp"
 brew "libmtp"
-
-# AI CLIs
-brew "gemini-cli"
 
 # apps
 cask "claude-code"

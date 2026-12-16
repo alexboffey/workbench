@@ -34,8 +34,9 @@ Run individual steps by name:
 | `vscode` | `settings.json` + every extension in `extensions.txt` | `~/Library/Application Support/Code/User` |
 | `linearmouse` | config that reverses scrolling for external mice only (trackpad stays natural) | `~/.config/linearmouse` |
 | `agents` | shared Claude Code and Codex config, skills | `~/.claude`, `~/.codex`, `~/.agents/skills` |
-| `mcp` | user-scope MCP servers: Neon, cloudflare-docs, granola, posthog, ableton, capcut (cloned to `~/Projects/capcut-mcp-kit` and built) | `~/.claude.json` |
+| `mcp` | user-scope MCP servers: Neon, cloudflare-docs, granola, posthog, ableton | `~/.claude.json` |
 | `skills` | third-party skills: humanizer, impeccable, vercel-react-best-practices, general-counsel-advisor | `~/.claude/skills`, `~/.agents/skills` |
+| `capcut` | opt-in, only runs by name: the capcut MCP server, cloned to `~/Projects/capcut-mcp-kit` and built | `~/.claude.json` |
 
 ### Prerequisites
 
@@ -49,7 +50,7 @@ The `brew` step installs the rest from `Brewfile`, the `zsh` step installs oh-my
 
 ### Afterwards
 
-1. **Fill in the secrets.** `zsh/.zshrc` ships with `REPLACE_ME` placeholders for `GH_REGISTRY_PACKAGES`, `LINEAR_API_KEY` and `GEMINI_API_KEY`. Real values go in the local `~/.zshrc` only — this repo is public.
+1. **Fill in the secrets.** Add `export` lines for `GH_REGISTRY_PACKAGES`, `LINEAR_API_KEY`, `GEMINI_API_KEY` and `GITHUB_PERSONAL_ACCESS_TOKEN` (the Claude GitHub plugin needs it). They go in the local `~/.zshrc` only, because this repo is public.
 2. **Grant Accessibility permission** to Ghostty (System Settings → Privacy & Security → Accessibility) so `theme-toggle` can reload it.
 3. **Open Neovim once** so lazy.nvim installs plugins against the committed lockfile.
 4. **Launch Claude Code once** so it reinstalls the plugins declared in `claude/settings.json`, then log in to the MCP servers with `/mcp`.
@@ -111,7 +112,7 @@ dev
 
 `zsh/.zshrc` — oh-my-zsh with the `agnoster` theme, a `prompt_context` override that puts a random emoji in the prompt, PATH entries for bun, pnpm, nvm, Antigravity and `~/.local/bin`, `ulimit -n 65536` (the macOS default of 256 is too low for Claude Code), and `alias cl='claude --dangerously-skip-permissions'`.
 
-API keys are `REPLACE_ME` placeholders. Fill them in on the local `~/.zshrc` only, never here.
+API keys go in the local `~/.zshrc` only, never here.
 
 `git/.gitconfig` — identity, `pull.rebase = false`, and a `git recents` alias listing the last five branches checked out.
 
