@@ -7,7 +7,7 @@
 #   ./bin/bootstrap          # everything
 #   ./bin/bootstrap fonts    # one or more steps by name
 #
-# Steps: brew bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills
+# Steps: brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills
 set -e
 
 SELF="$0"
@@ -41,6 +41,22 @@ step_brew() {
   fi
   # casks fail if the app was installed by hand; keep going and let the summary show it
   brew bundle --file="$REPO/Brewfile" || printf '    NOTE: some Brewfile entries failed, see above\n'
+}
+
+# system preferences; add more as `defaults write` lines (find keys with `defaults read <domain>`)
+step_macos() {
+  say "macos -> Dock, Finder and keyboard preferences"
+  defaults write com.apple.dock tilesize -int 36
+  defaults write com.apple.dock autohide -bool true
+  defaults write com.apple.dock show-recents -bool false
+  defaults write com.apple.dock minimize-to-application -bool true
+  defaults write com.apple.finder ShowPathbar -bool true
+  defaults write com.apple.finder ShowStatusBar -bool true
+  defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+  defaults write -g KeyRepeat -int 2
+  defaults write -g InitialKeyRepeat -int 15
+  killall Dock Finder 2>/dev/null || true
+  printf '    NOTE: key repeat applies after logging out and back in\n'
 }
 
 step_bin() {
@@ -180,7 +196,7 @@ step_skills() {
   [ -d "$HOME/.agents/skills/last30days" ] || npx -y skills add mvanhorn/last30days-skill -g -a claude-code -y
 }
 
-ALL="brew bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"
+ALL="brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"
 STEPS="${*:-$ALL}"
 
 for s in $STEPS; do
