@@ -18,7 +18,7 @@ cd ~/Projects/workbench
 ./bin/bootstrap
 ```
 
-That runs every step: `brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills`. It is idempotent. If a step fails, fix the cause and re-run that step alone (`./bin/bootstrap vscode`). Lines starting `skipped:` or `NOTE:` are expected on a fresh machine. Read them and carry them into the checklist below.
+That runs every step: `brew chrome macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills`. It is idempotent. If a step fails, fix the cause and re-run that step alone (`./bin/bootstrap vscode`). Lines starting `skipped:` or `NOTE:` are expected on a fresh machine. Read them and carry them into the checklist below.
 
 Casks for apps that were installed by hand fail in `brew bundle`. That is harmless.
 
@@ -27,7 +27,7 @@ Casks for apps that were installed by hand fail in `brew bundle`. That is harmle
 None of these can be automated. Tell the user which ones are still outstanding.
 
 1. Add the secrets listed in the readme to `~/.zshrc` (never in this repo, it is public).
-2. Log in: `claude` (then `/mcp` for Neon, granola, posthog, context7, postman, resend, github), `gh auth login`, Obsidian Sync, Granola, Chrome.
+2. Log in: `claude` (then `/mcp` for Neon, granola, posthog, context7, postman, resend, github), `gh auth login`, Obsidian Sync, Granola, Chrome. Restart Chrome, enable the Claude extension when it asks, and sign in to it with the same account as Claude Code.
 3. Give Ghostty, LinearMouse and Magnet Accessibility permission (System Settings > Privacy & Security > Accessibility). Give Ghostty Full Disk Access so agents can read `~/Documents`.
 4. Once the Obsidian vault has synced to `~/Documents/Obsidian Vault`, link the tone of voice: `./bin/agent-setup --tone "$HOME/Documents/Obsidian Vault/ab/meta/Work Tone of Voice.md"`.
 5. Install Ableton Live by hand (not in the Brewfile, it's licensed). For the capcut MCP, open CapCut once, then run `./bin/bootstrap capcut`.

@@ -7,7 +7,7 @@
 #   ./bin/bootstrap          # everything
 #   ./bin/bootstrap fonts    # one or more steps by name
 #
-# Steps: brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills
+# Steps: brew chrome macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills
 # Opt-in: capcut
 set -e
 
@@ -44,6 +44,16 @@ step_brew() {
   brew trust --formula pulumi/tap/pulumi stripe/stripe-cli/stripe || printf '    NOTE: brew trust failed, pulumi and stripe may not install\n'
   # casks fail if the app was installed by hand; keep going and let the summary show it
   brew bundle --file="$REPO/Brewfile" || printf '    NOTE: some Brewfile entries failed, see above\n'
+}
+
+# Chrome installs extensions listed here from the Web Store on next launch, then asks to enable them
+step_chrome() {
+  say "chrome -> Claude extension"
+  [ -d "/Applications/Google Chrome.app" ] || { skip "Chrome not installed (brew install --cask google-chrome)"; return; }
+  dir="$HOME/Library/Application Support/Google/Chrome/External Extensions"
+  mkdir -p "$dir"
+  printf '{ "external_update_url": "https://clients2.google.com/service/update2/crx" }\n' > "$dir/fcoeoabgfenejglbffodgkkbkcdhcgfn.json"
+  printf '    NOTE: restart Chrome, enable the Claude extension when asked, then sign in to it\n'
 }
 
 # system preferences; add more as `defaults write` lines (find keys with `defaults read <domain>`)
@@ -215,7 +225,7 @@ step_skills() {
   rm -rf "$HOME/.agents/skills/last30days"
 }
 
-ALL="brew macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"
+ALL="brew chrome macos bin fonts zsh git vim nvim ghostty vscode linearmouse agents mcp skills"
 STEPS="${*:-$ALL}"
 
 for s in $STEPS; do
