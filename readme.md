@@ -24,7 +24,7 @@ Run individual steps by name:
 |---|---|---|
 | `brew` | everything in `Brewfile`: CLIs, apps (Ghostty, VS Code, Obsidian, Granola, Chrome, CapCut…), global npm packages | Homebrew |
 | `chrome` | the Claude extension, from the Chrome Web Store on Chrome's next launch | `~/Library/Application Support/Google/Chrome/External Extensions` |
-| `macos` | Dock (36px, autohide, no recents, minimise into app icon), Finder (path and status bar, list view), fast key repeat, Magnet shortcuts (`macos/magnet.plist`) with macOS edge-drag tiling off | `defaults write` |
+| `macos` | Dock (36px, autohide, no recents, minimise into app icon), Finder (path and status bar, list view), fast key repeat, battery percentage in the menu bar, Magnet shortcuts (`macos/magnet.plist`) with macOS edge-drag tiling off | `defaults write` |
 | `bin` | `bootstrap`, `agent-setup`, `claude-setup`, `dev`, `persona`, `theme-toggle`, `ws`, `workbench` (symlinked, so `git pull` updates them) | `~/.local/bin` |
 | `fonts` | Fira Code + 5 Monaspace variable fonts | `~/Library/Fonts` |
 | `zsh` | `.zshrc` | `~/.zshrc` |
